@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Destinasi - Wisata Lombok</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F8F9FA; }
+        .detail-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 3rem 0; }
+        .destination-image { height: 400px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 8rem; margin-bottom: 2rem; overflow: hidden; }
+        .destination-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+        .info-box { background: white; border-radius: 15px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .feature-btn { padding: 12px 25px; border-radius: 10px; border: none; font-weight: bold; transition: all 0.3s; cursor: pointer; }
+        .btn-weather { background: #3498DB; color: white; }
+        .btn-weather:hover { background: #2980B9; transform: scale(1.05); }
+        .calculator-box { background: #FFF3CD; border-left: 4px solid #FFC107; padding: 1.5rem; border-radius: 10px; margin-top: 1rem; }
+        .result-box { background: #D1ECF1; border-left: 4px solid #17A2B8; padding: 1rem; border-radius: 10px; margin-top: 1rem; display: none; }
+        footer { background: #2C3E50; color: white; padding: 2rem 0; margin-top: 4rem; }
+        .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="destinasi.html">🏝 Wisata Lombok</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="destinasi.html">Destinasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="galeri.html">Galeri</a></li>
+                    <li class="nav-item"><a class="nav-link" href="kontak.html">Kontak</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Detail Header -->
+    <section class="detail-header">
+        <div class="container">
+            <a href="destinasi.html" class="text-white text-decoration-none mb-3 d-inline-block">← Kembali ke Daftar Destinasi</a>
+            <h1 class="display-4 fw-bold" id="destinationTitle">Loading...</h1>
+            <p class="lead" id="destinationLocation">📍 Loading...</p>
+        </div>
+    </section>
+
+    <!-- Destination Detail -->
+    <section class="container my-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Image -->
+                <div class="destination-image" id="destinationImage">🏖</div>
+
+                <!-- Description -->
+                <div class="info-box">
+                    <h2 class="fw-bold mb-4">Tentang Destinasi</h2>
+                    <div id="destinationDescription"></div>
+
+                    <h4 class="fw-bold mt-4 mb-3">Fasilitas:</h4>
+                    <ul id="destinationFacilities"></ul>
+
+                    <h4 class="fw-bold mt-4 mb-3">Jam Operasional:</h4>
+                    <p id="destinationHours"></p>
+
+                    <h4 class="fw-bold mt-4 mb-3">Harga Tiket:</h4>
+                    <p id="destinationPrice"></p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Fitur 1: Info Cuaca -->
+                <div class="info-box">
+                    <h4 class="fw-bold mb-3">🌤 Info Cuaca</h4>
+                    <p class="text-muted">Cek kondisi cuaca saat ini di lokasi destinasi</p>
+                    <button class="feature-btn btn-weather w-100" onclick="tampilkanCuaca()">Cek Cuaca Sekarang</button>
+                    <div id="cuacaResult" class="result-box mt-3"></div>
+                </div>
+
+                <!-- Fitur 2: Kalkulator Biaya -->
+                <div class="info-box">
+                    <h4 class="fw-bold mb-3">💰 Estimasi Biaya Perjalanan</h4>
+                    <p class="text-muted">Hitung perkiraan biaya transportasi Anda</p>
+                    
+                    <div class="calculator-box">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Jarak Perjalanan (km)</label>
+                            <input type="number" class="form-control" id="jarakInput" placeholder="Contoh: 50" min="1">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Jenis Transportasi</label>
+                            <select class="form-control" id="transportasiInput">
+                                <option value="">Pilih transportasi...</option>
+                                <option value="motor">Motor (Rp 2.000/km)</option>
+                                <option value="mobil">Mobil (Rp 5.000/km)</option>
+                                <option value="taksi">Taksi (Rp 8.000/km)</option>
+                                <option value="bus">Bus (Rp 1.500/km)</option>
+                            </select>
+                        </div>
+                        
+                        <button class="feature-btn w-100" style="background: #28A745; color: white;" onclick="hitungBiaya()">Hitung Biaya</button>
+                    </div>
+                    
+                    <div id="biayaResult" class="result-box"></div>
+                </div>
+
+                <!-- Tips -->
+                <div class="info-box" style="background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%); color: white;">
+                    <h4 class="fw-bold mb-3">💡 Tips Berkunjung</h4>
+                    <ul id="destinationTips"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 Dinas Pariwisata Lombok. Hak Cipta Dilindungi.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Database destinasi lengkap 12 destinasi
+        const destinations = {
+            'kuta': {
+                title: 'Pantai Kuta Lombok',
+                location: 'Pujut, Lombok Tengah, NTB',
+                image: 'img/kuta.jpeg',
+                description: ['Pantai Kuta Lombok adalah surga tersembunyi di pesisir selatan Pulau Lombok.', 'Pantai ini terkenal dengan ombaknya yang sempurna untuk berselancar.', 'Di sekitar pantai, terdapat berbagai warung makan dan festival Bau Nyale.'],
+                facilities: ['Area parkir luas', 'Warung makan', 'Penyewaan papan selancar', 'Toilet', 'Penginapan sekitar pantai'],
+                hours: 'Buka 24 jam (terbaik 06.00 - 18.00)',
+                price: 'Rp 10.000 / orang',
+                tips: ['Datang pagi untuk menghindari keramaian', 'Bawa sunscreen dan topi', 'Bawa kamera untuk sunset', 'Coba kuliner lokal']
+            },
+            'rinjani': {
+                title: 'Gunung Rinjani',
+                location: 'Sembalun, Lombok Timur, NTB',
+                image: 'img/jani.jpeg',
+                description: ['Gunung Rinjani adalah gunung berapi tertinggi kedua di Indonesia.', 'Terdapat Danau Segara Anak di puncak yang memukau.', 'Pendakian biasanya memakan waktu 2-4 hari.'],
+                facilities: ['Basecamp pendakian', 'Pemandu profesional', 'Shelter', 'Sumber air', 'Layanan porter'],
+                hours: 'Buka setiap hari (hindari Nov-Mar)',
+                price: 'Rp 150.000 / orang + biaya porter/guide',
+                tips: ['Persiapkan fisik', 'Bawa perlengkapan lengkap', 'Gunakan pemandu lokal', 'Bawa turun sampah']
+            },
+            'gili_trawangan': {
+                title: 'Gili Trawangan',
+                location: 'Gili Indah, Lombok Utara, NTB',
+                image: 'img/gili tramongan.jpeg',
+                description: ['Pulau kecil dengan air jernih, terumbu karang indah, dan kehidupan malam yang ramai.'],
+                facilities: ['Penginapan', 'Penyewaan sepeda', 'Restoran', 'Snorkeling', 'Transportasi kapal'],
+                hours: 'Buka 24 jam',
+                price: 'Rp 20.000 / orang',
+                tips: ['Sewa sepeda untuk keliling pulau', 'Snorkeling di pagi hari']
+            },
+            'tiu_kelep': {
+                title: 'Air Terjun Tiu Kelep',
+                location: 'Senaru, Lombok Utara, NTB',
+                image: 'img/tiu kelep.jpeg',
+                description: ['Air terjun spektakuler dengan debit air yang deras di kaki Gunung Rinjani.'],
+                facilities: ['Area parkir', 'Pemandu lokal', 'Jalur trekking', 'Toilet', 'Warung makan'],
+                hours: 'Buka setiap hari 06.00 - 18.00',
+                price: 'Rp 15.000 / orang',
+                tips: ['Gunakan alas kaki nyaman', 'Bawa baju ganti', 'Datang pagi agar tidak ramai']
+            },
+            'desa_sade': {
+                title: 'Desa Sade',
+                location: 'Rembitan, Lombok Tengah, NTB',
+                image: 'img/desa sade.jpeg',
+                description: ['Desa adat Suku Sasak dengan rumah tradisional dan budaya yang masih terjaga.'],
+                facilities: ['Homestay', 'Guide lokal', 'Toilet', 'Toko kerajinan'],
+                hours: 'Buka 08.00 - 17.00',
+                price: 'Rp 5.000 / orang',
+                tips: ['Hormati adat setempat', 'Belanja oleh-oleh kerajinan']
+            },
+            'bukit_merese': {
+                title: 'Bukit Merese',
+                location: 'Kuta, Lombok Tengah, NTB',
+                image: 'img/merese.jpeg',
+                description: ['Bukit hijau dengan pemandangan pantai yang menakjubkan, cocok untuk menikmati sunset.'],
+                facilities: ['Area parkir', 'Jalur trekking', 'Spot foto', 'Warung makan'],
+                hours: 'Buka 06.00 - 18.00',
+                price: 'Rp 10.000 / orang',
+                tips: ['Datang sore untuk sunset', 'Bawa kamera', 'Gunakan alas kaki nyaman']
+            },
+            'gili_meno': {
+                title: 'Gili Meno',
+                location: 'Gili Indah, Lombok Utara, NTB',
+                image: 'img/meno.jpeg',
+                description: ['Pulau paling tenang di antara 3 Gili, sempurna untuk snorkeling dan honeymoon.'],
+                facilities: ['Penginapan', 'Restoran', 'Snorkeling', 'Pantai privat'],
+                hours: 'Buka 24 jam',
+                price: 'Rp 20.000 / orang',
+                tips: ['Snorkeling pagi hari', 'Tenang dan sepi, cocok honeymoon']
+            },
+            'pantai_pink': {
+                title: 'Pantai Pink Tangsi',
+                location: 'Sekotong, Lombok Barat, NTB',
+                image: 'img/pink.jpeg',
+                description: ['Salah satu dari 7 pantai pink di dunia dengan pasir berwarna merah muda alami.'],
+                facilities: ['Toilet', 'Warung makan', 'Parkir', 'Spot foto'],
+                hours: 'Buka 06.00 - 18.00',
+                price: 'Rp 10.000 / orang',
+                tips: ['Datang pagi untuk sunrise', 'Bawa kamera']
+            },
+            'pantai_omang': {
+                title: 'Pantai Omang-omang',
+                location: 'Lombok Tengah, NTB',
+                image: 'img/pantai omang omang.jpeg',
+                description: ['Pantai ini memiliki daya tarik yang memukau yaitu hamparan pasir putih yang bersih dan lembut.'],
+                facilities: ['Parkir', 'Warung makan', 'Toilet'],
+                hours: 'Buka 06.00 - 18.00',
+                price: 'Rp 10.000 / orang',
+                tips: ['Bawa sunscreen', 'Nikmati sunset']
+            },
+             'ayam_taliwang': {
+                title: 'ayam Taliwang',
+                location: 'Lombok Tengah, NTB',
+                image: 'img/ayam taliwang.jpeg',
+                description: ['Ayam Taliwang adalah makanan khas yang berasal dari Taliwang, Sumbawa Barat, Nusa Tenggara Barat. Makanan ini berbahan dasar daging ayam.'],
+                facilities: ['Parkir', 'menu lainnya', 'Toilet'],
+                hours: 'Buka 06.00 - 18.00',
+                price: 'Rp 10.000 / orang',
+                tips: ['bawa uang yang cukup', 'Nikmati makanan dengan lahap']
+            },
+             'pelecing kangkung': {
+                title: 'pelecing kangkung',
+                location: 'Lombok Tengah, NTB',
+                image: 'img/pelecing.jpeg',
+                description: ['Plecing adalah hidangan khas Indonesia yang terkenal, terutama dari Lombok dan Bali, yang terdiri dari sayuran rebus (paling umum kangkung) yang disajikan dingin atau segar dengan sambal pedas. '],
+                facilities: ['Parkir', 'menu lainnya', 'Toilet'],
+                hours: 'Buka 06.00 - 18.00',
+                price: 'Rp 10.000 / orang',
+                tips: ['bawa uang yang cukup', 'Nikmati makanan dengan lahap']
+            },
+           'gendang belek': {
+                title: 'Gendang Belek',
+                location: 'Lombok, Nusa Tenggara Barat',
+                 image: 'img/gendang belek.jpeg', // pastikan nama file sesuai di folder img/
+                 description: `
+                    Gendang Beleq merupakan salah satu kesenian tradisional khas suku Sasak di Lombok, 
+                     yang dimainkan dengan alat musik utama berupa gendang besar (beleq) yang dipukul 
+                    oleh beberapa orang penabuh. Kesenian ini biasanya tampil dalam acara adat, 
+                    penyambutan tamu kehormatan, dan upacara pernikahan. `,
+                hours: '08.00 - 17.00 WITA',
+                ticket: 'Gratis (acara tradisional), Rp 20.000 (pertunjukan wisata)',
+                 facilities: [
+                     'Area pertunjukan terbuka',
+                    'Tempat duduk penonton',
+                    'Pemandu budaya lokal',
+                     'Area parkir dan warung makanan']
+            },
+
+           
+        };
+
+        // Ambil ID dari URL
+        function getDestinationId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+
+        // Load destinasi
+        function loadDestination() {
+            const id = getDestinationId();
+            const dest = destinations[id];
+            if (!dest) {
+                document.getElementById('destinationTitle').textContent = 'Destinasi Tidak Ditemukan';
+                document.getElementById('destinationLocation').textContent = '';
+                return;
+            }
+
+            document.getElementById('destinationTitle').textContent = dest.title;
+            document.getElementById('destinationLocation').textContent = '📍 ' + dest.location;
+
+            document.getElementById('destinationImage').innerHTML = `<img src="${dest.image}" alt="${dest.title}">`;
+
+            let descHtml = '';
+            dest.description.forEach(para => { descHtml += `<p class="text-justify">${para}</p>`; });
+            document.getElementById('destinationDescription').innerHTML = descHtml;
+
+            let facilHtml = '';
+            dest.facilities.forEach(fac => { facilHtml += `<li>${fac}</li>`; });
+            document.getElementById('destinationFacilities').innerHTML = facilHtml;
+
+            let tipsHtml = '';
+            dest.tips.forEach(tip => { tipsHtml += `<li>${tip}</li>`; });
+            document.getElementById('destinationTips').innerHTML = tipsHtml;
+
+            document.getElementById('destinationHours').textContent = dest.hours;
+            document.getElementById('destinationPrice').textContent = dest.price;
+        }
+
+        window.addEventListener('load', loadDestination);
+
+        // Fitur cuaca random
+        function tampilkanCuaca() {
+            const cuacaOptions = [
+                { kondisi: "Cerah ☀", suhu: "32°C", deskripsi: "Cuaca bagus untuk berkunjung!" },
+                { kondisi: "Berawan 🌤", suhu: "29°C", deskripsi: "Cukup nyaman untuk wisata." },
+                { kondisi: "Mendung ☁", suhu: "27°C", deskripsi: "Siapkan payung, kemungkinan gerimis." },
+                { kondisi: "Hujan Ringan 🌦", suhu: "25°C", deskripsi: "Tetap bisa berkunjung dengan persiapan." },
+                { kondisi: "Panas Terik 🔥", suhu: "35°C", deskripsi: "Jangan lupa sunscreen dan minum air." }
+            ];
+            const randomCuaca = cuacaOptions[Math.floor(Math.random() * cuacaOptions.length)];
+            const resultDiv = document.getElementById('cuacaResult');
+            resultDiv.innerHTML = `<h5 class="fw-bold">${randomCuaca.kondisi}</h5><p class="mb-2"><strong>Suhu:</strong> ${randomCuaca.suhu}</p><p class="mb-0"><em>${randomCuaca.deskripsi}</em></p>`;
+            resultDiv.style.display = 'block';
+        }
+
+        // Kalkulator biaya
+        function hitungBiaya() {
+            const jarak = parseFloat(document.getElementById('jarakInput').value);
+            const transportasi = document.getElementById('transportasiInput').value;
+            const resultDiv = document.getElementById('biayaResult');
+
+            if (!jarak || jarak <= 0) { resultDiv.innerHTML = '<p class="text-danger mb-0"><strong>⚠ Mohon masukkan jarak yang valid!</strong></p>'; resultDiv.style.display='block'; return; }
+            if (!transportasi) { resultDiv.innerHTML = '<p class="text-danger mb-0"><strong>⚠ Mohon pilih jenis transportasi!</strong></p>'; resultDiv.style.display='block'; return; }
+
+            const tarifPerKm = { motor: 2000, mobil: 5000, taksi: 8000, bus: 1500 };
+            const namaTransportasi = { motor: 'Motor', mobil: 'Mobil', taksi: 'Taksi', bus: 'Bus' };
+            const totalBiaya = jarak * tarifPerKm[transportasi];
+            const biayaPulangPergi = totalBiaya * 2;
+
+            resultDiv.innerHTML = `<p class="mb-1">Transportasi: <strong>${namaTransportasi[transportasi]}</strong></p>
+                                   <p class="mb-1">Jarak: <strong>${jarak} km</strong> (PP: ${jarak*2} km)</p>
+                                   <p class="mb-0 fw-bold">Estimasi Biaya Pulang-Pergi: Rp ${biayaPulangPergi.toLocaleString()}</p>`;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
